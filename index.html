@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <title>圣经 30 题挑战</title>
+  <style>
+    body {
+      background: #f5ecd7;
+      margin: 0;
+      font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    }
+    #app {
+      max-width: 500px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 0 0.5rem;
+    }
+    .card {
+      background: #fffbe8;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(140, 130, 110, 0.12);
+      margin-top: 2rem;
+      padding: 2rem 1.2rem 1.8rem 1.2rem;
+      width: 100%;
+      max-width: 410px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .title {
+      text-align: center;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      font-weight: bold;
+      color: #6d4c1e;
+      margin-bottom: 1.5rem;
+    }
+    .question-text {
+      font-size: 1.1rem;
+      color: #56422c;
+      margin-bottom: 1.2rem;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: .8rem;
+    }
+    .option {
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1.5px solid #ead9b7;
+      padding: .75rem 1.2rem;
+      background: #fffdfa;
+      color: #715433;
+      cursor: pointer;
+      transition: all .2s;
+      text-align: left;
+      font-weight: 500;
+      outline: none;
+    }
+    .option.correct {
+      background: #d8ebc7;
+      border-color: #87b452;
+      color: #3b6219;
+    }
+    .option.wrong {
+      background: #ffd7d7;
+      border-color: #e3384e;
+      color: #b80024;
+    }
+    .option:active {
+      filter: brightness(.96);
+    }
+    .progress-bar-wrap {
+      margin-top: 1.6rem;
+      width: 100%;
+      max-width: 410px;
+      background: #f2e0bc;
+      border-radius: 9px;
+      height: 12px;
+      box-shadow: 0 0 3px rgba(140, 130, 110, 0.08);
+      overflow: hidden;
+      align-self: center;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #dccd92, #79b47a 85%);
+      transition: width 0.4s;
+      border-radius: 9px 0 0 9px;
+    }
+    .result-title {
+      font-size: 1.3rem;
+      color: #8c7500;
+      font-weight:600;
+      text-align:center;
+      margin-bottom:1rem;
+    }
+    .score {
+      font-size:2.4rem;
+      color:#4b731a;
+      font-weight:bold;
+      letter-spacing:2px;
+      text-align:center;
+      margin-bottom:.6rem;
+    }
+    .btn-primary {
+      display: inline-block;
+      margin: 1.8rem auto 0 auto;
+      outline: none;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg,#ecd38b 55%,#d1b475 95%);
+      color: #835b20;
+      font-size: 1.12rem;
+      padding: 0.76rem 2.2rem;
+      font-weight: bold;
+      letter-spacing: 1.3px;
+      box-shadow: 0 1px 4px rgba(177, 144, 88,.11);
+      cursor: pointer;
+      transition: background .17s;
+    }
+    .btn-primary:active{
+      filter:brightness(.92);
+    }
+    @media (max-width: 480px) {
+      #app, .card, .progress-bar-wrap {
+        max-width: 100vw;
+      }
+      .card {
+        padding: 1.2rem .4rem 1.2rem .4rem;
+        margin-top: 1.3rem;
+      }
+      .progress-bar-wrap {
+        margin-top: 1rem;
+        height: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    // ===== question数据转换（@questions.txt）======
+    const bibleQuestions = [
+      {
+        question: "上帝在第几天创造了人？",
+        options: ["第五天", "第六天", "第七天", "第四天"],
+        answer: 1
+      },
+      {
+        question: "诺亚方舟停在了哪座山上？",
+        options: ["西奈山", "加略山", "亚拉腊山", "橄榄山"],
+        answer: 2
+      },
+      {
+        question: "被称为“信心之父”的人是谁？",
+        options: ["摩西", "亚伯拉罕", "大卫", "雅各"],
+        answer: 1
+      },
+      {
+        question: "以色列人出埃及时，带领他们过红海的领袖是？",
+        options: ["约书亚", "亚伦", "摩西", "迦勒"],
+        answer: 2
+      },
+      {
+        question: "大卫是用什么击败巨人歌利亚的？",
+        options: ["长矛", "宝剑", "甩石的机弦和石子", "弓箭"],
+        answer: 2
+      },
+      {
+        question: "以下哪一个不是十诫之一？",
+        options: ["不可杀人", "不可偷窃", "不可嫉妒", "不可作假见证"],
+        answer: 2
+      },
+      {
+        question: "摩西在哪里收到十诫？",
+        options: ["亚拉腊山", "西奈山", "橄榄山", "加略山"],
+        answer: 1
+      },
+      {
+        question: "约书亚带领以色列人攻占的第一座城是？",
+        options: ["耶利哥", "耶路撒冷", "示剑", "伯特利"],
+        answer: 0
+      },
+      {
+        question: "以色列人因不信在旷野漂流了多少年？",
+        options: ["10年", "20年", "30年", "40年"],
+        answer: 3
+      },
+      {
+        question: "士师参孙的力量来自哪里？",
+        options: ["头发", "神殿", "圣经", "衣服"],
+        answer: 0
+      },
+      {
+        question: "谁是第一个以色列王？",
+        options: ["大卫", "所罗门", "扫罗", "约阿施"],
+        answer: 2
+      },
+      {
+        question: "所罗门向上帝求了什么？",
+        options: ["财富", "智慧", "寿命", "军队"],
+        answer: 1
+      },
+      {
+        question: "以利亚在何山与巴力先知对峙？",
+        options: ["何烈山", "迦密山", "西奈山", "摩利亚山"],
+        answer: 1
+      },
+      {
+        question: "以色列分裂为北国和南国，首都分别是？",
+        options: ["撒玛利亚和耶路撒冷", "示剑和希伯仑", "但和别是巴", "伯特利和基遍"],
+        answer: 0
+      },
+      {
+        question: "被扔进狮子坑却得救的人是谁？",
+        options: ["但以理", "以斯帖", "以利亚", "约瑟"],
+        answer: 0
+      },
+      {
+        question: "约拿被大鱼吞了多少天？",
+        options: ["一日一夜", "三日三夜", "五日五夜", "七日七夜"],
+        answer: 1
+      },
+      {
+        question: "新约中‘施洗约翰’的母亲是谁？",
+        options: ["马利亚", "以利沙伯", "抹大拉的马利亚", "马大"],
+        answer: 1
+      },
+      {
+        question: "耶稣降生于哪座城？",
+        options: ["拿撒勒", "伯利恒", "耶路撒冷", "迦百农"],
+        answer: 1
+      },
+      {
+        question: "耶稣被钉十字架时头上戴的是什么？",
+        options: ["金冠", "荆棘冠冕", "银冠", "布头巾"],
+        answer: 1
+      },
+      {
+        question: "耶稣复活后向门徒显现多少天？",
+        options: ["3天", "7天", "40天", "50天"],
+        answer: 2
+      },
+      {
+        question: "使徒保罗原名是什么？",
+        options: ["彼得", "扫罗", "约翰", "亚波罗"],
+        answer: 1
+      },
+      {
+        question: "彼得曾几次不认主耶稣？",
+        options: ["1次", "2次", "3次", "4次"],
+        answer: 2
+      },
+      {
+        question: "五旬节圣灵降临时，门徒共有几人同在？",
+        options: ["5人", "12人", "70人", "120人"],
+        answer: 3
+      },
+      {
+        question: "约翰福音一开始称耶稣为什么？",
+        options: ["光", "道", "真理", "生命"],
+        answer: 1
+      },
+      {
+        question: "“爱是恒久忍耐，又有恩慈”出自哪卷书？",
+        options: ["约翰福音", "罗马书", "哥林多前书", "雅各书"],
+        answer: 2
+      },
+      {
+        question: "使徒行传是谁写的？",
+        options: ["路加", "保罗", "彼得", "马太"],
+        answer: 0
+      },
+      {
+        question: "“求你为我们行神迹”是谁对耶稣说的？",
+        options: ["法利赛人", "西门彼得", "尼哥底母", "多马"],
+        answer: 0
+      },
+      {
+        question: "“义人必因信得生”最初出自哪里？",
+        options: ["诗篇", "哈巴谷书", "马太福音", "罗马书"],
+        answer: 1
+      },
+      {
+        question: "谁在拔摩海岛上看到启示异象？",
+        options: ["彼得", "约翰", "雅各", "保罗"],
+        answer: 1
+      },
+      {
+        question: "“我就是道路、真理、生命”是谁说的？",
+        options: ["保罗", "彼得", "耶稣", "摩西"],
+        answer: 2
+      },
+      {
+        question: "圣经的最后一卷书是什么？",
+        options: ["使徒行传", "启示录", "犹大书", "罗马书"],
+        answer: 1
+      }
+    ];
+
+    // ====== app主逻辑 ======
+    const TOTAL = bibleQuestions.length; //如果完整30题,可用bibleQuestions.length
+    const STATE = {
+      step: 'home', // 'home' | 'quiz' | 'result'
+      idx: 0,
+      selected: null,
+      showAnswer: false,
+      score: 0
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+    const app = $('#app');
+
+    function render() {
+      app.innerHTML = '';
+      // Progress
+      if(STATE.step === 'quiz' || STATE.step === 'result') {
+        const progressBar = document.createElement('div');
+        progressBar.className = "progress-bar-wrap";
+        let percent = 0;
+        if(STATE.step === 'quiz') {
+          percent = ((STATE.idx) / TOTAL) * 100;
+        } else {
+          percent = 100;
+        }
+        progressBar.innerHTML = `<div class="progress-bar-inner" style="width:${percent}%;"></div>`;
+        app.appendChild(progressBar);
+      }
+
+      // 主区块card
+      const card = document.createElement('div');
+      card.className = "card";
+      if (STATE.step === 'home') {
+        card.innerHTML = `
+          <div class="title">圣经 30 题挑战</div>
+          <button class="btn-primary" id="start-btn">开始</button>
+        `;
+        app.appendChild(card);
+        $('#start-btn').onclick = () => {
+          STATE.step = 'quiz';
+          STATE.idx = 0;
+          STATE.selected = null;
+          STATE.score = 0;
+          render();
+        }
+      }
+      else if (STATE.step === 'quiz') {
+        const q = bibleQuestions[STATE.idx];
+        let optionsHtml = '';
+        for (let i = 0; i < q.options.length; ++i) {
+          let btnClass = "option";
+          if(STATE.showAnswer) {
+            if(i === q.answer) btnClass += " correct";
+            else if(STATE.selected === i) btnClass += " wrong";
+          }
+          optionsHtml += `<button class="${btnClass}" data-ix="${i}" ${STATE.showAnswer?'disabled':''}>${String.fromCharCode(65+i)}. ${q.options[i]}</button>`;
+        }
+        card.innerHTML = `
+          <div class="title" style="margin-bottom:1rem;font-size:1.37rem;">第 ${STATE.idx+1} 题</div>
+          <div class="question-text">${q.question}</div>
+          <div class="options">${optionsHtml}</div>
+        `;
+        app.appendChild(card);
+
+        // 事件绑定
+        card.querySelectorAll('.option').forEach(btn=>{
+          btn.onclick = e => {
+            if(STATE.showAnswer) return;
+            const ix = +btn.dataset.ix;
+            STATE.selected = ix;
+            STATE.showAnswer = true;
+            if(ix === q.answer) {
+              STATE.score++;
+            }
+            render();
+            // 1秒后跳下一题或结果
+            setTimeout(()=>{
+              STATE.selected = null;
+              STATE.showAnswer = false;
+              if(STATE.idx < TOTAL-1) {
+                STATE.idx++;
+                render();
+              } else {
+                STATE.step = "result";
+                render();
+              }
+            }, 950);
+          }
+        });
+      }
+      else if (STATE.step === 'result') {
+        card.innerHTML = `
+          <div class="result-title">已完成全部题目</div>
+          <div class="score">最终得分：${STATE.score} / ${TOTAL}</div>
+          <button class="btn-primary" id="restart-btn">再试一次</button>
+        `;
+        app.appendChild(card);
+        $('#restart-btn').onclick = () => {
+          STATE.step = 'home';
+          render();
+        }
+      }
+      // 适配竖屏
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    render();
+  </script>
+</body>
+</html>
